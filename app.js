@@ -102,14 +102,14 @@ app.post('/api/checkers/2d/cpu-move', withThrottle(async (req, res) => {
 			return res.status(502).json({ message: 'CPU move resolver did not return a valid move.' });
 		}
 
-		console.info(
-			'[CPU_API] difficulty=%s provider=%s fallback=%s move=%s legalMoves=%s',
-			difficulty === 'hard' ? 'hard' : 'easy',
-			resolved.provider,
-			Boolean(resolved.fallback),
-			hasValidMoveId ? chosenMoveId : JSON.stringify(chosenMove),
-			legalMoves.length
-		);
+		// console.info(
+		// 	'[CPU_API] difficulty=%s provider=%s fallback=%s move=%s legalMoves=%s',
+		// 	difficulty === 'hard' ? 'hard' : 'easy',
+		// 	resolved.provider,
+		// 	Boolean(resolved.fallback),
+		// 	hasValidMoveId ? chosenMoveId : JSON.stringify(chosenMove),
+		// 	legalMoves.length
+		// );
     const response = {
 			moveId: hasValidMoveId ? chosenMoveId : null,
 			move: hasValidCoordinates ? chosenMove : null,
