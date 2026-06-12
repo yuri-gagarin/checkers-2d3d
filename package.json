@@ -15,7 +15,8 @@
     "@google/genai": "^1.49.0",
     "@google/generative-ai": "^0.24.1",
     "dotenv": "^16.6.1",
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "three": "^0.184.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

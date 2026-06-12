@@ -54,6 +54,7 @@ app.use(express.json({ limit: '1mb' }));
 
 // Serve all project static files under /checkers (script, styles, images, favicons).
 app.use(express.static(path.join(rootDir, "public")));
+app.use('/node_modules', express.static(path.join(rootDir, 'node_modules')));
 
 app.get('/checkers', (req, res) => {
 	res.redirect('/checkers/2d');

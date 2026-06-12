@@ -1,8 +1,9 @@
-import * as THREE from 'https://unpkg.com/three@0.164.1/build/three.module.js?module';
-import { OrbitControls } from 'https://unpkg.com/three@0.164.1/examples/jsm/controls/OrbitControls.js?module';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // Creates the 3D scene, camera, renderer, lights, board mesh, and resize wiring.
 export function createSceneSystem(canvasHost, boardSize, squareSize) {
+  console.log(THREE)
 	const scene = new THREE.Scene();
 	scene.background = new THREE.Color(0x1f2330);
 
@@ -11,7 +12,6 @@ export function createSceneSystem(canvasHost, boardSize, squareSize) {
 
 	const renderer = new THREE.WebGLRenderer({ antialias: true });
 	renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-	renderer.shadowMap.enabled = true;
 	canvasHost.appendChild(renderer.domElement);
 
 	const controls = new OrbitControls(camera, renderer.domElement);
@@ -25,8 +25,6 @@ export function createSceneSystem(canvasHost, boardSize, squareSize) {
 
 	const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
 	keyLight.position.set(8, 14, 6);
-	keyLight.castShadow = true;
-	keyLight.shadow.mapSize.set(1024, 1024);
 	scene.add(keyLight);
 
 	const fillLight = new THREE.PointLight(0xb7c6ff, 0.4, 40);
@@ -56,12 +54,13 @@ export function createSceneSystem(canvasHost, boardSize, squareSize) {
 			const isDark = (row + col) % 2 === 1;
 			const square = new THREE.Mesh(squareGeo, isDark ? darkSquareMat : lightSquareMat);
 			square.position.set(col - boardOffset, 0, row - boardOffset);
-			square.receiveShadow = true;
 			square.userData = { isSquare: true, row, col, isDark };
 			boardGroup.add(square);
 			if (isDark) darkSquares.push(square);
 		}
 	}
+
+	controls.update();
 
 	// Keeps renderer and projection in sync with host element size changes.
 	function resize() {

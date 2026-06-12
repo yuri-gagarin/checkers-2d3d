@@ -335,7 +335,7 @@ export function createGameController(state, dom, sceneCtx, gameWorld) {
 
 	// Toggles rendering based on tab visibility and window focus.
 	function handleVisibilityOrFocusChange() {
-		const shouldRender = !document.hidden && document.hasFocus();
+		const shouldRender = !document.hidden;
 		if (shouldRender) {
 			startRenderLoop();
 		} else {
@@ -362,6 +362,7 @@ export function createGameController(state, dom, sceneCtx, gameWorld) {
 	function start() {
 		syncHudAfterReset();
 		bindEvents();
+		startRenderLoop();
 		handleVisibilityOrFocusChange();
 	}
 
