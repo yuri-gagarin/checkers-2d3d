@@ -1,5 +1,6 @@
 import { getGameDomRefs } from './domRefs.js';
 import { createBoardController } from '../logic/boardLogic.js';
+import { SAVE_STORAGE_KEY } from '../models/gameState.js';
 
 export function initializeGame() {
     const dom = getGameDomRefs();
@@ -22,30 +23,19 @@ export function initializeGame() {
       dom.saveStatus.style.color = isError ? '#8f1f2e' : '#344058';
     }
 
-    async function persistState(state) {
-      const response = await fetch('/api/checkers/2d/save', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ state: state })
-      });
-
-      if (!response.ok) {
-        throw new Error('Save request failed with status ' + response.status);
-      }
-
-      return response.json();
+    function persistState(state) {
+      localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(state));
+      return { savedAt: state.savedAt };
     }
 
-    async function fetchSavedState() {
-      const response = await fetch('/api/checkers/2d/save');
-      if (response.status == 404) return null;
-      if (!response.ok) {
-        throw new Error('Load request failed with status ' + response.status);
+    function fetchSavedState() {
+      const raw = localStorage.getItem(SAVE_STORAGE_KEY);
+      if (!raw) return null;
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return null;
       }
-      const payload = await response.json();
-      return payload && payload.state ? payload.state : null;
     }
 
     function syncPlayModeControls() {
@@ -101,10 +91,10 @@ export function initializeGame() {
     }
 
     if (dom.saveButton) {
-      dom.saveButton.addEventListener('click', async function () {
+      dom.saveButton.addEventListener('click', function () {
         try {
           const state = Board.buildSerializableState();
-          const persisted = await persistState(state);
+          const persisted = persistState(state);
           const persistedAt = persisted && persisted.savedAt ? persisted.savedAt : state.savedAt;
           const savedDate = new Date(persistedAt).toLocaleString();
           setSaveStatus('Saved at ' + savedDate + '.', false);
@@ -116,9 +106,9 @@ export function initializeGame() {
     }
 
     if (dom.resumeButton) {
-      dom.resumeButton.addEventListener('click', async function () {
+      dom.resumeButton.addEventListener('click', function () {
         try {
-          const state = await fetchSavedState();
+          const state = fetchSavedState();
           if (!state) {
             setSaveStatus('No saved game found.', true);
             return;
